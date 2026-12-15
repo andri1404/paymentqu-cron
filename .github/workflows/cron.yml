@@ -1,0 +1,19 @@
+name: PaymentQu Cron Poll
+# Trigger /api/cron/poll PaymentQu tiap 5 menit (deteksi pembayaran serverless).
+# URL lengkap (dengan key) disimpan sebagai Secret PQ_CRON_URL — bukan plaintext.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger PaymentQu
+        run: |
+          r=$(curl -sS -m 50 -w '\n%{http_code}' "${{ secrets.PQ_CRON_URL }}")
+          code=$(echo "$r" | tail -n1)
+          body=$(echo "$r" | head -n -1)
+          echo "HTTP $code — $body"
+          [ "$code" = "200" ] || exit 1
