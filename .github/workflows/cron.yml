@@ -10,4 +10,8 @@ jobs:
     steps:
       - name: Ping PaymentQu
         run: |
-          r=$(curl -sS -m 50 -w "
+          r=$(curl -sS -m 50 -w '\n%{http_code}' "${{ secrets.PQ_CRON_URL }}")
+          code=$(echo "$r" | tail -n1)
+          body=$(echo "$r" | head -n -1)
+          echo "HTTP $code - $body"
+          [ "$code" = "200" ] || exit 1
